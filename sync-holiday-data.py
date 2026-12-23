@@ -38,6 +38,7 @@ COUNTRY_IDS = {
     "Finland": "fi",
     "France": "fr",
     "Germany - Munich": "de",
+    "Germany - Düsseldorf": "de",
     "Chinese mainland": "cn-mainland",
     "Greece": "gr",
     "Hong Kong, China": "cn-hk",
