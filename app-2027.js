@@ -129,7 +129,6 @@ function profileRecords(profileKey = selectedProfileKey) {
 function displayDetails(item) {
   return [
     cleanText(item.kind),
-    item.geo ? `区域：${cleanText(item.geo)}` : "",
     cleanText(item.scope),
     cleanText(item.scope_detail),
     cleanText(item.remark),
@@ -138,18 +137,9 @@ function displayDetails(item) {
 
 function recordScopeLabels(item) {
   return [
-    item.geo ? `区域：${cleanText(item.geo)}` : "",
     item.scope && item.scope !== "全部员工适用" ? cleanText(item.scope) : "",
-    item.scope_detail ? cleanText(item.scope_detail) : "",
+    item.approx ? "待确认" : "",
   ].filter(Boolean);
-}
-
-function scopeMarker(items) {
-  const markers = [...new Set(items.flatMap(recordScopeLabels))];
-  if (!markers.length) return "";
-  const regions = [...new Set(items.map((item) => item.geo).filter(Boolean))];
-  const label = regions.length ? regions.join(" / ") : "范围";
-  return `<span class="scope-mark" title="${esc(markers.join("；"))}">${esc(label)}</span>`;
 }
 
 function updateStaticCounts() {
@@ -209,7 +199,7 @@ function renderProfileCalendar(profile) {
       const items = map.get(date) || [];
        const classes = ["day", items.length ? "is-holiday" : "", items.some((item) => item.approx || item.optional) ? "is-approx" : "", selectedCountryDate === date ? "is-selected" : ""].filter(Boolean).join(" ");
        const title = items.length ? `${date} · ${items.map((item) => `${item.name}${recordScopeLabels(item).length ? `（${recordScopeLabels(item).join("；")}）` : ""}`).join(" / ")}` : `${date} · ${monthName}${index + 1}日`;
-       return `<button class="${classes}" data-date="${date}" title="${esc(title)}" aria-label="${esc(title)}">${index + 1}${items.length ? '<i class="dot"></i>' : ""}${scopeMarker(items)}</button>`;
+       return `<button class="${classes}" data-date="${date}" title="${esc(title)}" aria-label="${esc(title)}">${index + 1}${items.length ? '<i class="dot"></i>' : ""}</button>`;
     }).join("");
     return `<article class="month"><div class="month-head"><strong>${monthName}</strong><span>${YEAR}</span></div><div class="weekdays">${WEEKDAYS.map((day) => `<span class="weekday">${day}</span>`).join("")}</div><div class="month-days">${blanks}${days}</div></article>`;
   }).join("");
@@ -465,7 +455,8 @@ function bindControls() {
   $("#regionFilterSearch").addEventListener("keydown", (event) => {
     if (event.key === "Escape") $("#regionFilterMenu").classList.remove("open");
   });
-  $("#regionFilterToggle").addEventListener("click", () => {
+  const regionToggle = $("#regionFilterToggle");
+  if (regionToggle) regionToggle.addEventListener("click", () => {
     const menu = $("#regionFilterMenu");
     renderRegionOptions($("#regionFilterSearch").value, !menu.classList.contains("open"));
   });
