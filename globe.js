@@ -11,6 +11,7 @@ const globeState = {
   lastY: 0,
   velocityLon: 0,
   velocityTilt: 0,
+  zoom: 1,
 };
 const globeRad = Math.PI / 180;
 const globeConfig = {
@@ -22,6 +23,7 @@ let globeCanvas = null;
 let globeCtx = null;
 let globeRotor = null;
 let globeAnimation = 0;
+let clickSelectTimer = 0;
 let landMaskCanvas = null;
 let landMaskCtx = null;
 let landMaskPixels = null;
@@ -65,7 +67,7 @@ function polygonsForGeometry(geometry) {
 
 function globeProject(lon, lat) {
   const center = globeCanvas.width / 2;
-  const radius = globeCanvas.width * globeConfig.radiusRatio;
+  const radius = globeCanvas.width * globeConfig.radiusRatio * globeState.zoom;
   const relative = wrapLongitude(lon - globeState.lon) * globeRad;
   const latitude = lat * globeRad;
   const tilt = globeState.tilt * globeRad;
@@ -191,7 +193,10 @@ function updateGlobeDots() {
     const location = globeLocations[dot.dataset.country];
     if (!location) return;
     const projected = globeProject(location[0], location[1]);
-    if (projected.z < globeConfig.markerThreshold) {
+    const dotCenter = globeCanvas.width / 2;
+    const deltaX = projected.x - dotCenter;
+    const deltaY = projected.y - dotCenter;
+    if (projected.z < globeConfig.markerThreshold || deltaX * deltaX + deltaY * deltaY > dotCenter * dotCenter) {
       dot.classList.add("is-hidden");
       return;
     }
@@ -220,12 +225,12 @@ function pointInRing(lon, lat, ring) {
   return inside;
 }
 
-function countryIdAtPointer(event) {
+function lonLatAtPointer(event) {
   const bounds = globeCanvas.getBoundingClientRect();
   const x = (event.clientX - bounds.left) / bounds.width * globeCanvas.width;
   const y = (event.clientY - bounds.top) / bounds.height * globeCanvas.height;
   const center = globeCanvas.width / 2;
-  const radius = globeCanvas.width * globeConfig.radiusRatio;
+  const radius = globeCanvas.width * globeConfig.radiusRatio * globeState.zoom;
   const sx = (x - center) / radius;
   const sy = (y - center) / radius;
   const rr = sx * sx + sy * sy;
@@ -235,8 +240,16 @@ function countryIdAtPointer(event) {
   const tiltedY = -sy;
   const latitudeY = tiltedY * Math.cos(tilt) + nz * Math.sin(tilt);
   const longitudeZ = -tiltedY * Math.sin(tilt) + nz * Math.cos(tilt);
-  const lon = wrapLongitude(globeState.lon + Math.atan2(sx, longitudeZ) / globeRad);
-  const lat = Math.asin(Math.max(-1, Math.min(1, latitudeY))) / globeRad;
+  return {
+    lon: wrapLongitude(globeState.lon + Math.atan2(sx, longitudeZ) / globeRad),
+    lat: Math.asin(Math.max(-1, Math.min(1, latitudeY))) / globeRad,
+  };
+}
+
+function countryIdAtPointer(event) {
+  const point = lonLatAtPointer(event);
+  if (!point) return null;
+  const { lon, lat } = point;
   for (const feature of worldMap) {
     const trackedId = trackedCountryByIso[feature.iso];
     if (!trackedId) continue;
@@ -289,7 +302,7 @@ function drawGlobe() {
   if (!globeCanvas || !globeCtx) return;
   const size = globeCanvas.width;
   const center = size / 2;
-  const radius = size * globeConfig.radiusRatio;
+  const radius = size * globeConfig.radiusRatio * globeState.zoom;
   const image = globeCtx.createImageData(size, size);
   const pixels = image.data;
   const tilt = globeState.tilt * globeRad;
@@ -379,6 +392,20 @@ function drawGlobe() {
   updateGlobeDots();
 }
 
+function setGlobeZoom(nextZoom) {
+  globeState.zoom = Math.max(1, Math.min(6, nextZoom));
+  drawGlobe();
+}
+
+function zoomGlobeAt(event) {
+  const point = event ? lonLatAtPointer(event) : null;
+  if (point) {
+    globeState.lon = wrapLongitude(point.lon);
+    globeState.tilt = Math.max(-38, Math.min(38, point.lat));
+  }
+  setGlobeZoom(globeState.zoom * 1.8);
+}
+
 function startGlobeInertia() {
   cancelAnimationFrame(globeAnimation);
   const step = () => {
@@ -454,16 +481,32 @@ function initGlobe() {
       globeRotor.releasePointerCapture(event.pointerId);
     } catch (error) {}
     if (wasClick) {
-      const countryId = countryIdAtPointer(event);
-      if (countryId && typeof selectCountry === "function") {
-        selectCountry(countryId, { scroll: true });
-        return;
-      }
+      clickSelectTimer = setTimeout(() => {
+        const countryId = countryIdAtPointer(event);
+        if (countryId && typeof selectCountry === "function") {
+          selectCountry(countryId, { scroll: true });
+        }
+      }, 220);
+      return;
     }
     startGlobeInertia();
   };
   globeRotor.addEventListener("pointerup", release);
   globeRotor.addEventListener("pointercancel", release);
+  globeRotor.addEventListener("dblclick", (event) => {
+    clearTimeout(clickSelectTimer);
+    if (event.shiftKey) {
+      setGlobeZoom(globeState.zoom / 1.8);
+      return;
+    }
+    zoomGlobeAt(event);
+  });
+  const zoomInButton = $("#globeZoomIn");
+  if (zoomInButton) zoomInButton.addEventListener("click", () => setGlobeZoom(globeState.zoom * 1.8));
+  const zoomOutButton = $("#globeZoomOut");
+  if (zoomOutButton) zoomOutButton.addEventListener("click", () => setGlobeZoom(globeState.zoom / 1.8));
+  const zoomResetButton = $("#globeZoomReset");
+  if (zoomResetButton) zoomResetButton.addEventListener("click", () => setGlobeZoom(1));
   globeRotor.addEventListener("keydown", (event) => {
     const amount = event.shiftKey ? 10 : 4;
     if (event.key === "ArrowLeft") globeState.lon = wrapLongitude(globeState.lon - amount);
