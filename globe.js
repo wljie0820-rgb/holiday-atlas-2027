@@ -406,6 +406,36 @@ function zoomGlobeAt(event) {
   setGlobeZoom(globeState.zoom * 1.8);
 }
 
+function isMapOverlayOpen() {
+  const overlay = $("#mapOverlay");
+  return Boolean(overlay && !overlay.hidden);
+}
+
+function openMapOverlay() {
+  const overlay = $("#mapOverlay");
+  const body = $("#mapOverlayBody");
+  const zoomControl = document.querySelector(".globe-zoom");
+  if (!overlay || !body || isMapOverlayOpen()) return;
+  body.appendChild(globeRotor);
+  if (zoomControl) overlay.querySelector(".map-overlay-panel").appendChild(zoomControl);
+  overlay.hidden = false;
+  document.body.style.overflow = "hidden";
+  window.dispatchEvent(new Event("resize"));
+}
+
+function closeMapOverlay() {
+  const overlay = $("#mapOverlay");
+  const hint = document.querySelector(".globe-wrap .globe-hint");
+  const zoomControl = document.querySelector(".map-overlay-panel .globe-zoom");
+  if (!overlay || !isMapOverlayOpen()) return;
+  const wrapper = document.querySelector(".globe-wrap");
+  wrapper.insertBefore(globeRotor, hint);
+  if (zoomControl) wrapper.insertBefore(zoomControl, hint);
+  overlay.hidden = true;
+  document.body.style.overflow = "";
+  window.dispatchEvent(new Event("resize"));
+}
+
 function startGlobeInertia() {
   cancelAnimationFrame(globeAnimation);
   const step = () => {
@@ -484,7 +514,7 @@ function initGlobe() {
       clickSelectTimer = setTimeout(() => {
         const countryId = countryIdAtPointer(event);
         if (countryId && typeof selectCountry === "function") {
-          selectCountry(countryId, { scroll: true });
+          selectCountry(countryId, { scroll: !isMapOverlayOpen() });
         }
       }, 220);
       return;
@@ -495,11 +525,22 @@ function initGlobe() {
   globeRotor.addEventListener("pointercancel", release);
   globeRotor.addEventListener("dblclick", (event) => {
     clearTimeout(clickSelectTimer);
+    if (!isMapOverlayOpen()) {
+      openMapOverlay();
+      return;
+    }
     if (event.shiftKey) {
       setGlobeZoom(globeState.zoom / 1.8);
       return;
     }
     zoomGlobeAt(event);
+  });
+  const overlayClose = $("#mapOverlayClose");
+  if (overlayClose) overlayClose.addEventListener("click", closeMapOverlay);
+  const overlayBackdrop = $("#mapOverlayBackdrop");
+  if (overlayBackdrop) overlayBackdrop.addEventListener("click", closeMapOverlay);
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") closeMapOverlay();
   });
   const zoomInButton = $("#globeZoomIn");
   if (zoomInButton) zoomInButton.addEventListener("click", () => setGlobeZoom(globeState.zoom * 1.8));
