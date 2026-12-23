@@ -205,11 +205,11 @@ def classify_record(record):
         str(record.get(field, ""))
         for field in ("holiday_name", "remark", "scope_detail")
     ).lower()
-    workday = bool(re.search(r"working day|workday|make-up work|调休上班|补班", text))
+    workday = bool(re.search(r"调休上班|补班|make[- ]?up work", text))
     adjustment = not workday and bool(re.search(
         r"substitut|replacement|observed|in lieu|补假|补休|调休|振替|共同休假", text
     ))
-    approximate = bool(re.search(r"待确认|预计|tbc|tbd|to be confirmed|subject to", text))
+    approximate = bool(re.search(r"待确认|预计|tbc|tbd|to be confirmed|subject to|尚未正式确认", text))
     if workday:
         kind = "调休上班"
     elif adjustment:
@@ -296,9 +296,6 @@ def build_database(workbook_path):
         classify_record(record)
         if record["workday"]:
             excluded["workday"] += 1
-            continue
-        if record["adjustment"]:
-            excluded["adjustment"] += 1
             continue
         parsed.append(record)
     parsed.sort(key=lambda item: (item["date"], item["country_en"], item["holiday_name"]))
