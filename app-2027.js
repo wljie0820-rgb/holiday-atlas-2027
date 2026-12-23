@@ -24,9 +24,6 @@ const weekdayLabel = (date) => `周${WEEKDAYS[(dateObj(date).getDay() + 6) % 7]}
 const isoDate = (year, month, day) => `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 const countries = DB.countries;
 const countryById = new Map(countries.map((country) => [country.id, country]));
-const GEO_LABELS = [
-  "马德里+穆尔西亚", "中国香港", "中国台湾", "吉隆坡", "森美兰", "柔佛", "沙巴", "登嘉楼", "玻璃市", "吉打", "槟城", "彭亨", "马六甲", "吉兰丹", "砂拉越", "霹雳", "雪兰莪", "慕尼黑", "里斯本", "马德里", "穆尔西亚", "巴塞罗那",
-];
 const sourceRecords = countries.flatMap((country) => country.holidays.map((holiday) => ({
   ...holiday,
   country_id: country.id,
@@ -51,8 +48,7 @@ function geoLabelFor(record) {
     const suffix = raw.replace(new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\s*[-－—]?\\s*`), "").trim();
     if (suffix && suffix !== "全国") return suffix;
   }
-  const contextualText = `${record.scope_detail || ""} ${record.remark || ""}`;
-  return GEO_LABELS.find((label) => contextualText.includes(label)) || "";
+  return "";
 }
 
 const baseRecords = sourceRecords.map((record) => ({
