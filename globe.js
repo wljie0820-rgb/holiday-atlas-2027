@@ -397,13 +397,19 @@ function setGlobeZoom(nextZoom) {
   drawGlobe();
 }
 
-function zoomGlobeAt(event) {
-  const point = event ? lonLatAtPointer(event) : null;
-  if (point) {
-    globeState.lon = wrapLongitude(point.lon);
-    globeState.tilt = Math.max(-38, Math.min(38, point.lat));
+function zoomWheelAt(event) {
+  const nextZoom = Math.max(1, Math.min(6, globeState.zoom * Math.exp(-event.deltaY * 0.0018)));
+  const applied = nextZoom / globeState.zoom;
+  const point = lonLatAtPointer(event);
+  if (point && applied !== 1) {
+    const factor = 1 - 1 / applied;
+    let deltaLon = point.lon - globeState.lon;
+    if (deltaLon > 180) deltaLon -= 360;
+    if (deltaLon < -180) deltaLon += 360;
+    globeState.lon = wrapLongitude(globeState.lon + deltaLon * factor);
+    globeState.tilt = Math.max(-38, Math.min(38, globeState.tilt + (point.lat - globeState.tilt) * factor));
   }
-  setGlobeZoom(globeState.zoom * 1.8);
+  setGlobeZoom(nextZoom);
 }
 
 function isMapOverlayOpen() {
@@ -414,10 +420,8 @@ function isMapOverlayOpen() {
 function openMapOverlay() {
   const overlay = $("#mapOverlay");
   const body = $("#mapOverlayBody");
-  const zoomControl = document.querySelector(".globe-zoom");
   if (!overlay || !body || isMapOverlayOpen()) return;
   body.appendChild(globeRotor);
-  if (zoomControl) overlay.querySelector(".map-overlay-panel").appendChild(zoomControl);
   overlay.hidden = false;
   document.body.style.overflow = "hidden";
   window.dispatchEvent(new Event("resize"));
@@ -426,11 +430,9 @@ function openMapOverlay() {
 function closeMapOverlay() {
   const overlay = $("#mapOverlay");
   const hint = document.querySelector(".globe-wrap .globe-hint");
-  const zoomControl = document.querySelector(".map-overlay-panel .globe-zoom");
   if (!overlay || !isMapOverlayOpen()) return;
   const wrapper = document.querySelector(".globe-wrap");
   wrapper.insertBefore(globeRotor, hint);
-  if (zoomControl) wrapper.insertBefore(zoomControl, hint);
   overlay.hidden = true;
   document.body.style.overflow = "";
   window.dispatchEvent(new Event("resize"));
@@ -525,16 +527,14 @@ function initGlobe() {
   globeRotor.addEventListener("pointercancel", release);
   globeRotor.addEventListener("dblclick", (event) => {
     clearTimeout(clickSelectTimer);
-    if (!isMapOverlayOpen()) {
-      openMapOverlay();
-      return;
-    }
-    if (event.shiftKey) {
-      setGlobeZoom(globeState.zoom / 1.8);
-      return;
-    }
-    zoomGlobeAt(event);
+    if (isMapOverlayOpen()) return;
+    openMapOverlay();
   });
+  globeRotor.addEventListener("wheel", (event) => {
+    if (!isMapOverlayOpen()) return;
+    event.preventDefault();
+    zoomWheelAt(event);
+  }, { passive: false });
   const overlayClose = $("#mapOverlayClose");
   if (overlayClose) overlayClose.addEventListener("click", closeMapOverlay);
   const overlayBackdrop = $("#mapOverlayBackdrop");
@@ -542,12 +542,6 @@ function initGlobe() {
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape") closeMapOverlay();
   });
-  const zoomInButton = $("#globeZoomIn");
-  if (zoomInButton) zoomInButton.addEventListener("click", () => setGlobeZoom(globeState.zoom * 1.8));
-  const zoomOutButton = $("#globeZoomOut");
-  if (zoomOutButton) zoomOutButton.addEventListener("click", () => setGlobeZoom(globeState.zoom / 1.8));
-  const zoomResetButton = $("#globeZoomReset");
-  if (zoomResetButton) zoomResetButton.addEventListener("click", () => setGlobeZoom(1));
   globeRotor.addEventListener("keydown", (event) => {
     const amount = event.shiftKey ? 10 : 4;
     if (event.key === "ArrowLeft") globeState.lon = wrapLongitude(globeState.lon - amount);
