@@ -258,7 +258,7 @@ function renderCalendarSuggestions(query = "", open = true) {
   const available = profilesForRegion(selectedRegion);
   const matches = normalized ? available.filter((profile) => profileSearchText(profile).includes(normalized)) : available;
   $("#calendarSuggestions").innerHTML = matches.length
-    ? matches.map((profile) => `<button class="suggestion" type="button" data-profile="${esc(profile.key)}"><span><strong>${esc(profile.label)}</strong><small> · ${esc(profile.countryEn)}</small></span><small>${esc(profile.geo ? `区域选项 · ${profile.geo}` : "全国选项")}</small></button>`).join("")
+    ? matches.map((profile) => `<button class="suggestion" type="button" data-profile="${esc(profile.key)}"><span><strong>${esc(profile.label)}</strong><small> · ${esc(profile.countryEn)}</small></span>${profile.geo ? `<small>${esc(`区域选项 · ${profile.geo}`)}</small>` : ""}</button>`).join("")
     : '<div class="empty">当前地区没有匹配的国家 / 地区。</div>';
   $("#calendarSuggestions").classList.toggle("open", open);
   $("#calendarSuggestions").querySelectorAll("[data-profile]").forEach((button) => {
