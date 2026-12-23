@@ -30,11 +30,7 @@ const sourceRecords = countries.flatMap((country) => country.holidays.map((holid
   country_zh: country.zh,
   country_en: country.en,
   region: country.region,
-}))).filter((record) => {
-  const text = `${record.name || ""} ${record.kind || ""} ${record.remark || ""} ${record.scope_detail || ""}`;
-  return record.off !== false && !record.workday && !record.adjustment
-    && !/working day|workday|make-up work|调休上班|补班|substitut|replacement|observed|in lieu|补假|补休|调休|振替|共同休假/i.test(text);
-});
+}))).filter((record) => record.off !== false);
 
 function cleanText(value) {
   return String(value ?? "").replace(/法定公共假期|非法定公共假期|法定假期|法定/g, "").replace(/\s*·\s*/g, " · ").trim();
