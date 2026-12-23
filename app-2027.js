@@ -62,11 +62,9 @@ const baseRecords = sourceRecords.map((record) => ({
 const profiles = countries.flatMap((country) => {
   const countryRecords = baseRecords.filter((record) => record.country_id === country.id);
   const regionalLabels = [...new Set(countryRecords.map((record) => record.geo).filter(Boolean))];
-  const nationalLabel = regionalLabels.length ? `${country.zh} · 全国` : country.zh;
-  const definitions = [
-    { key: `${country.id}::全国`, geo: "", label: nationalLabel, type: "national" },
-    ...regionalLabels.map((geo) => ({ key: `${country.id}::${geo}`, geo, label: `${country.zh} · ${geo}`, type: "regional" })),
-  ];
+  const definitions = regionalLabels.length
+    ? regionalLabels.map((geo) => ({ key: `${country.id}::${geo}`, geo, label: `${country.zh} · ${geo}`, type: "regional" }))
+    : [{ key: `${country.id}::全国`, geo: "", label: country.zh, type: "national" }];
   return definitions.map((definition) => ({
     key: definition.key,
     countryId: country.id,
@@ -223,7 +221,7 @@ function selectCountry(id, { scroll = false, syncRegion = true } = {}) {
     selectedRegion = country.region;
     renderRegionFilter();
   }
-  const fallback = profileByKey.get(`${id}::全国`);
+  const fallback = profileByKey.get(`${id}::全国`) || profiles.find((profile) => profile.countryId === id);
   if (fallback) selectProfile(fallback.key, { scroll });
 }
 
