@@ -133,6 +133,16 @@ label{color:#53645b;font-size:12px;font-weight:800}input,select,textarea{width:1
 <style>
 .topnav .lang-switch{display:inline-flex;align-items:center;padding:9px 16px;border:0;border-radius:10px;background:#087c68;color:#fff;font-size:12px;font-weight:800;letter-spacing:.02em;transition:background .15s}.topnav .lang-switch:hover{background:#075c4e}
 </style>
+<style>
+.topbar{flex-wrap:wrap;gap:14px 20px}
+.brand{min-width:0}
+.brand strong,.brand small{white-space:nowrap}
+.topnav{flex-wrap:wrap;gap:14px;align-items:center}
+.topnav a,.topnav .lang-switch,.year-chip,.updated-chip{white-space:nowrap}
+@media(max-width:1180px){.updated-chip{display:none}}
+@media(min-width:701px){.rule-grid{grid-template-columns:repeat(3,1fr)!important}}
+@media(max-width:680px){.topnav a{display:none}.topnav .lang-switch{display:inline-flex}}
+</style>
 </head>
 <body>
 <header class="shell topbar"><a class="brand" href="#top" aria-label="Holiday Atlas 首页"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="8.7"/><path d="M3.6 12h16.8M12 3.3c2.1 2.3 3.1 5.2 3.1 8.7s-1 6.4-3.1 8.7M12 3.3C9.9 5.6 8.9 8.5 8.9 12s1 6.4 3.1 8.7"/></svg></span><span><small>Holiday Atlas</small><strong>2027 Global Public Holidays Dashboard</strong></span></a><nav class="topnav" aria-label="页面导航"><a href="#rules">Usage &amp; Rules</a><a href="#global-calendar">Global Calendar</a><a href="#calendar">Annual Calendar</a><a href="#detail-table">Holiday Details</a><a class="lang-switch" href="index.html">中文</a><span class="year-chip"><span data-year>2027</span> · <span data-country-count>—</span> countries/regions</span><span class="updated-chip" data-updated-at>Data updated: —</span></nav></header>
