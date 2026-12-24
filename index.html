@@ -131,7 +131,7 @@ label{color:#53645b;font-size:12px;font-weight:800}input,select,textarea{width:1
 @media(max-width:680px){.map-overlay-head span{display:none}.map-overlay-body .globe-rotor{width:min(86vw,720px)}}
 </style>
 <style>
-.topnav .lang-switch{padding:5px 12px;border:1px solid #c9e6d7;border-radius:999px;color:#075c4e}.topnav .lang-switch:hover{background:#dff3e8}
+.topnav .lang-switch{display:inline-flex;align-items:center;padding:9px 16px;border:0;border-radius:10px;background:#087c68;color:#fff;font-size:12px;font-weight:800;letter-spacing:.02em;transition:background .15s}.topnav .lang-switch:hover{background:#075c4e}
 </style>
 </head>
 <body>
@@ -142,7 +142,7 @@ label{color:#53645b;font-size:12px;font-weight:800}input,select,textarea{width:1
 <section class="shell section" id="detail-table" aria-labelledby="detailTitle"><div class="section-head"><div><p class="section-kicker">Holiday details</p><h2 id="detailTitle">各国假期明细查询</h2></div><p>表格最多展示 200 行，筛选结果总数实时更新。</p></div><div class="card detail-card"><div class="detail-filters"><select id="detailCountryFilter" aria-label="国家或地区"></select><select id="detailMonthFilter" aria-label="月份"><option value="">全部月份</option><option value="1">1月</option><option value="2">2月</option><option value="3">3月</option><option value="4">4月</option><option value="5">5月</option><option value="6">6月</option><option value="7">7月</option><option value="8">8月</option><option value="9">9月</option><option value="10">10月</option><option value="11">11月</option><option value="12">12月</option></select><select id="detailScopeFilter" aria-label="适用范围"><option value="">全部适用范围</option><option value="全部员工适用">全部员工适用</option><option value="部分员工适用">部分员工适用</option></select><input id="detailSearch" type="search" placeholder="搜索假期名称或国家/地区" aria-label="搜索明细"><strong id="detailCount">共 0 条</strong></div><div class="detail-table-wrap"><table><thead><tr><th>国家/地区</th><th>所属地区</th><th>假期名称</th><th>日期</th><th>适用范围</th><th>适用范围说明</th><th>备注</th></tr></thead><tbody id="detailTableBody"></tbody></table></div><p id="detailOverflow" class="detail-overflow"></p></div></section></main>
 <div class="map-overlay" id="mapOverlay" hidden><div class="map-overlay-backdrop" id="mapOverlayBackdrop"></div><div class="map-overlay-panel"><div class="map-overlay-head"><strong>完整世界地图</strong><span>拖动旋转 · 滚轮缩放 · 点击国家或定位点</span><button class="map-overlay-close" id="mapOverlayClose" type="button" aria-label="关闭大地图">×</button></div><div class="map-overlay-body" id="mapOverlayBody"></div></div></div>
 <footer class="shell"><div class="footer-inner"><span><strong>Holiday Atlas</strong> · 2027 全球公共假期工具</span><span>数据源：IHR Public Holiday Calendar Collection（2027 工作表）</span></div></footer>
-<script src="holiday-data-2027.js?v=20261223-7"></script><script src="refresh-status.js?v=20261223-7"></script><script src="world-map-110m.js?v=20261223-7"></script>
-<script src="globe.js?v=20261223-7"></script>
-<script src="app-2027.js?v=20261223-7"></script>
+<script src="holiday-data-2027.js?v=20261223-8"></script><script src="refresh-status.js?v=20261223-8"></script><script src="world-map-110m.js?v=20261223-8"></script>
+<script src="globe.js?v=20261223-8"></script>
+<script src="app-2027.js?v=20261223-8"></script>
 </body></html>
