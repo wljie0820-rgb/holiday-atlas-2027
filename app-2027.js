@@ -371,7 +371,6 @@ function renderRegionOptions(query = "", open = true) {
 
 function renderRegionFilter() {
   const displayRegion = regionLabel(selectedRegion);
-  $("#regionFilterValue").textContent = displayRegion;
   $("#regionFilterSearch").value = displayRegion;
   const selected = regionCountryList(selectedRegion);
   $("#regionSummary").textContent = LANG === "en"
