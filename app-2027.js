@@ -131,7 +131,7 @@ const profiles = countries.flatMap((country) => {
 const allRecords = baseRecords.map((record) => ({
   ...record,
   profileKey: `${record.country_id}::全国`,
-  profileLabel: record.country_zh,
+  profileLabel: recCountryName(record),
 }));
 const profileByKey = new Map(profiles.map((profile) => [profile.key, profile]));
 const globeLocations = Object.fromEntries(countries.filter((country) => country.location).map((country) => [country.id, country.location]));
@@ -177,9 +177,7 @@ function profileRecords(profileKey = selectedProfileKey) {
 function displayDetails(item) {
   return [
     kindLabel(item.kind),
-    scopeLabel(item.scope),
-    cleanText(item.scope_detail),
-    cleanText(item.remark),
+    scopeLabel(item.scope || "全部员工适用"),
   ].filter(Boolean).join(" · ");
 }
 
@@ -461,8 +459,7 @@ function renderDetailTable() {
   const shown = records.slice(0, 200);
   $("#detailCount").textContent = LANG === "en" ? `${records.length} records` : `共 ${records.length} 条`;
   $("#detailTableBody").innerHTML = shown.map((item) => {
-    const scopeDetails = [item.geo ? `${T.regionPrefix}${geoName(item.geo)}` : "", cleanText(item.scope_detail), cleanText(item.remark)].filter(Boolean).join(LANG === "en" ? "; " : "；");
-    return `<tr><td>${esc(item.profileLabel)}</td><td>${esc(regionPlain(item.region))}</td><td>${esc(item.name)}</td><td>${esc(item.date)}</td><td>${esc(scopeLabel(item.scope) || "-")}</td><td>${esc(scopeDetails || "-")}</td><td>${esc(cleanText(item.remark) || "-")}</td></tr>`;
+    return `<tr><td>${esc(item.profileLabel)}</td><td>${esc(regionPlain(item.region))}</td><td>${esc(item.name)}</td><td>${esc(item.date)}</td><td>${esc(scopeLabel(item.scope || "全部员工适用"))}</td></tr>`;
   }).join("");
   $("#detailOverflow").textContent = records.length > 200 ? (LANG === "en" ? `${records.length - 200} more records not shown — narrow the filters` : `还有 ${records.length - 200} 条，请缩小筛选范围`) : "";
 }
