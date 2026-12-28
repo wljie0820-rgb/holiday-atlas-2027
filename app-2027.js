@@ -23,11 +23,10 @@ const REGION_EN = {
   "东亚": "East Asia", "东北欧": "Northeast Europe", "东南亚": "Southeast Asia", "中东": "Middle East",
   "印尼": "Indonesia", "拉美": "Latin America", "独联体": "CIS", "西欧": "Western Europe", "非洲": "Africa",
 };
-const SCOPE_EN = { "全部员工适用": "All Employees", "部分员工适用": "Selected Employees" };
 const KIND_EN = { "替代休息日": "Substitute Holiday", "调休上班": "Make-up Workday", "公共假期（法定性未标注）": "Public Holiday (legality unspecified)" };
 const T = LANG === "en" ? {
   pending: "To be confirmed",
-  partialLabel: "Selected Employees",
+  partialLabel: "部分员工适用",
   hintRegional: "Regional and employee-scope differences are marked on the dates.",
   noRecordsDay: "No records on this date.",
   noCountryMatch: "No matching countries/regions in the current region.",
@@ -53,7 +52,10 @@ const regionPlain = (region) => (LANG === "en" ? (REGION_EN[region] || region) :
 const regionLabel = (region) => (region === "全球"
   ? (LANG === "en" ? "Global (all countries/regions)" : "全球（全部国家/地区）")
   : regionPlain(region));
-const scopeLabel = (scope) => (LANG === "en" ? (SCOPE_EN[scope] || scope) : cleanText(scope));
+const applicabilityText = (item) => {
+  const detail = String(item.scope_detail || "").trim();
+  return detail || "全部员工适用";
+};
 const kindLabel = (kind) => (LANG === "en"
   ? ((kind === "替代休息日" || kind === "调休上班" || kind === "公共假期（法定性未标注）") ? (KIND_EN[kind] || kind) : "")
   : cleanText(kind));
@@ -177,13 +179,13 @@ function profileRecords(profileKey = selectedProfileKey) {
 function displayDetails(item) {
   return [
     kindLabel(item.kind),
-    scopeLabel(item.scope || "全部员工适用"),
+    applicabilityText(item),
   ].filter(Boolean).join(" · ");
 }
 
 function recordScopeLabels(item) {
   return [
-    item.scope && item.scope !== "全部员工适用" ? scopeLabel(item.scope) : "",
+    applicabilityText(item) !== "全部员工适用" ? applicabilityText(item) : "",
     item.approx ? T.pending : "",
   ].filter(Boolean);
 }
@@ -333,7 +335,7 @@ function preparePage() {
   $("#calendarTitle").textContent = LANG === "en" ? "Country/Region Annual Calendar" : "国家年度日历";
   calendar?.querySelector(".calendar-toolbar p")?.remove();
   const legend = calendar?.querySelector(".calendar-legend");
-  if (legend) legend.innerHTML = LANG === "en" ? '<span><i></i>Public Holiday</span><span><i class="approx"></i>Selected Employees / To be confirmed</span>' : '<span><i></i>需要放假</span><span><i class="approx"></i>部分员工适用 / 待确认</span>';
+  if (legend) legend.innerHTML = LANG === "en" ? '<span><i></i>Public Holiday</span><span><i class="approx"></i>部分员工适用 / To be confirmed</span>' : '<span><i></i>需要放假</span><span><i class="approx"></i>部分员工适用 / 待确认</span>';
   $("#globalFirstHoliday")?.remove();
   const ruleCards = document.querySelectorAll("#rules .rule-card");
   if (ruleCards[0]) ruleCards[0].querySelector("p").innerHTML = ruleCards[0].querySelector("p").innerHTML.replace("IHR 及业务团队", "HR 及业务团队");
@@ -432,7 +434,7 @@ function renderGlobalDayDetails() {
   $("#globalDetailStats").textContent = LANG === "en"
     ? `${weekdayLabel(selectedGlobalDate)} · ${countryCount} countries/regions on holiday · ${items.length} holiday records`
     : `${weekdayLabel(selectedGlobalDate)} · ${countryCount} 个国家/地区休假 · ${items.length} 条假期记录`;
-  $("#globalDayList").innerHTML = items.length ? items.map((item) => `<article class="global-detail-row"><div class="global-detail-country"><strong>${esc(recCountryName(item))}</strong><span>${esc(regionPlain(item.region))}</span></div><div><h4>${esc(item.name)}</h4><p>${esc(displayDetails(item))}</p></div><div class="global-detail-tags"><span>${esc(scopeLabel(item.scope) || "")}</span></div></article>`).join("") : `<div class="global-empty">${LANG === "en" ? `No public holidays on this date in ${selectedRegion === "全球" ? "Global" : regionPlain(selectedRegion)}` : `${selectedRegion === "全球" ? "全球" : selectedRegion}范围内当日无公共假期`}</div>`;
+  $("#globalDayList").innerHTML = items.length ? items.map((item) => `<article class="global-detail-row"><div class="global-detail-country"><strong>${esc(recCountryName(item))}</strong><span>${esc(regionPlain(item.region))}</span></div><div><h4>${esc(item.name)}</h4><p>${esc(displayDetails(item))}</p></div><div class="global-detail-tags"><span>${esc(applicabilityText(item))}</span></div></article>`).join("") : `<div class="global-empty">${LANG === "en" ? `No public holidays on this date in ${selectedRegion === "全球" ? "Global" : regionPlain(selectedRegion)}` : `${selectedRegion === "全球" ? "全球" : selectedRegion}范围内当日无公共假期`}</div>`;
 }
 
 function renderDetailFilters() {
@@ -459,7 +461,7 @@ function renderDetailTable() {
   const shown = records.slice(0, 200);
   $("#detailCount").textContent = LANG === "en" ? `${records.length} records` : `共 ${records.length} 条`;
   $("#detailTableBody").innerHTML = shown.map((item) => {
-    return `<tr><td>${esc(item.profileLabel)}</td><td>${esc(regionPlain(item.region))}</td><td>${esc(item.name)}</td><td>${esc(item.date)}</td><td>${esc(scopeLabel(item.scope || "全部员工适用"))}</td></tr>`;
+    return `<tr><td>${esc(item.profileLabel)}</td><td>${esc(regionPlain(item.region))}</td><td>${esc(item.name)}</td><td>${esc(item.date)}</td><td>${esc(applicabilityText(item))}</td></tr>`;
   }).join("");
   $("#detailOverflow").textContent = records.length > 200 ? (LANG === "en" ? `${records.length - 200} more records not shown — narrow the filters` : `还有 ${records.length - 200} 条，请缩小筛选范围`) : "";
 }
