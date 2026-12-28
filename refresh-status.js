@@ -1,1 +1,1 @@
-window.HOLIDAY_REFRESH_STATUS={};
+window.HOLIDAY_REFRESH_STATUS={"refreshed_at":"2026-12-28T09:55:47+08:00","status":"failed","fetch_outcome":"failure","generate_outcome":"skipped","event":"schedule","run_id":"52205642856","run_number":"1"};
