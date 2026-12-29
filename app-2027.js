@@ -27,7 +27,6 @@ const REGION_EN = {
 };
 const KIND_EN = { "替代休息日": "Substitute Holiday", "调休上班": "Make-up Workday", "公共假期（法定性未标注）": "Public Holiday (legality unspecified)" };
 const T = LANG === "en" ? {
-  pending: "To be confirmed",
   partialLabel: "Partial applicability",
   hintRegional: "Regional and employee-scope differences are marked on the dates.",
   noRecordsDay: "No records on this date.",
@@ -37,7 +36,6 @@ const T = LANG === "en" ? {
   allCountries: "All countries/regions",
   regionPrefix: "Region: ",
 } : {
-  pending: "待确认",
   partialLabel: "部分员工适用",
   hintRegional: "区域差异和员工范围显示在日期标记上",
   noRecordsDay: "这一天没有记录。",
@@ -54,13 +52,6 @@ const regionPlain = (region) => (LANG === "en" ? (REGION_EN[region] || region) :
 const regionLabel = (region) => (region === "全球"
   ? (LANG === "en" ? "Global (all countries/regions)" : "全球（全部国家/地区）")
   : regionPlain(region));
-const APPLICABILITY_EN = {"东正教员工适用": "Orthodox Christian employees", "仅办公室人员适用（包括新零售办公室人员）": "Office staff only (including new retail office staff)", "仅母亲员工适用（包括新零售和非新零售）": "Employees who are mothers only (including new retail and non-new retail)", "伊斯兰教员工适用": "Muslim employees", "吉兰丹新零售员工适用": "Kelantan new retail employees", "吉打新零售员工适用": "Kedah new retail employees", "吉隆坡办公室+新零售员工适用": "Kuala Lumpur office & new retail employees", "吉隆坡办公室员工适用": "Kuala Lumpur office employees", "基督教员工适用": "Christian employees", "天主教、基督教员工适用": "Catholic and Christian employees", "天主教员工适用": "Catholic employees", "巴塞罗那地区员工适用": "Employees in the Barcelona region", "彭亨新零售员工适用": "Pahang new retail employees", "慕尼黑地区员工适用": "Employees in the Munich region", "柔佛新零售员工适用": "Johor new retail employees", "森美兰新零售员工适用": "Negeri Sembilan new retail employees", "槟城新零售员工适用": "Penang new retail employees", "沙巴新零售员工适用": "Sabah new retail employees", "犹太教员工适用": "Jewish employees", "玻璃市新零售员工适用": "Perlis new retail employees", "登嘉楼新零售员工适用": "Terengganu new retail employees", "砂拉越新零售员工适用": "Sarawak new retail employees", "穆尔西亚地区员工适用": "Employees in the Murcia region", "里斯本地区法定假期": "Statutory holiday in the Lisbon region", "集体协议要求放假": "Day off required by collective agreement", "雪兰莪新零售员工适用": "Selangor new retail employees", "霹雳新零售员工适用": "Perak new retail employees", "马六甲新零售员工适用": "Malacca new retail employees", "马德里+穆尔西亚地区员工使用": "Employees in the Madrid & Murcia regions", "马德里地区员工适用": "Employees in the Madrid region"};
-const applicabilityKey = (item) => String(item.scope_detail || "").trim();
-const applicabilityDisplay = (key) => {
-  if (!key) return LANG === "en" ? "All Employees" : "全部员工适用";
-  return LANG === "en" ? (APPLICABILITY_EN[key] || key) : key;
-};
-const applicabilityText = (item) => applicabilityDisplay(applicabilityKey(item));
 const kindLabel = (kind) => (LANG === "en"
   ? ((kind === "替代休息日" || kind === "调休上班" || kind === "公共假期（法定性未标注）") ? (KIND_EN[kind] || kind) : "")
   : cleanText(kind));
@@ -184,14 +175,13 @@ function profileRecords(profileKey = selectedProfileKey) {
 function displayDetails(item) {
   return [
     kindLabel(item.kind),
-    applicabilityText(item),
+    String(item.scope_detail || "").trim(),
   ].filter(Boolean).join(" · ");
 }
 
 function recordScopeLabels(item) {
   return [
-    applicabilityKey(item) ? applicabilityText(item) : "",
-    item.approx ? T.pending : "",
+    String(item.scope_detail || "").trim(),
   ].filter(Boolean);
 }
 
@@ -250,7 +240,7 @@ function renderProfileCalendar(profile) {
     const days = Array.from({ length: daysInMonth }, (_, index) => {
       const date = isoDate(YEAR, month, index + 1);
       const items = map.get(date) || [];
-       const classes = ["day", items.length ? "is-holiday" : "", items.some((item) => item.approx || item.optional) ? "is-approx" : "", selectedCountryDate === date ? "is-selected" : ""].filter(Boolean).join(" ");
+       const classes = ["day", items.length ? "is-holiday" : "", items.some((item) => item.optional) ? "is-approx" : "", selectedCountryDate === date ? "is-selected" : ""].filter(Boolean).join(" ");
        const title = items.length ? `${date} · ${items.map((item) => `${item.name}${recordScopeLabels(item).length ? (LANG === "en" ? ` (${recordScopeLabels(item).join("; ")})` : `（${recordScopeLabels(item).join("；")}）`) : ""}`).join(" / ")}` : `${date} · ${LANG === "en" ? `${monthName} ${index + 1}` : `${monthName}${index + 1}日`}`;
        return `<button class="${classes}" data-date="${date}" title="${esc(title)}" aria-label="${esc(title)}">${index + 1}${items.length ? '<i class="dot"></i>' : ""}</button>`;
     }).join("");
@@ -340,7 +330,7 @@ function preparePage() {
   $("#calendarTitle").textContent = LANG === "en" ? "Country/Region Annual Calendar" : "国家年度日历";
   calendar?.querySelector(".calendar-toolbar p")?.remove();
   const legend = calendar?.querySelector(".calendar-legend");
-  if (legend) legend.innerHTML = LANG === "en" ? '<span><i></i>Public Holiday</span><span><i class="approx"></i>Partial applicability / To be confirmed</span>' : '<span><i></i>需要放假</span><span><i class="approx"></i>部分员工适用 / 待确认</span>';
+  if (legend) legend.innerHTML = LANG === "en" ? '<span><i></i>Public Holiday</span><span><i class="approx"></i>Partial applicability</span>' : '<span><i></i>需要放假</span><span><i class="approx"></i>部分员工适用</span>';
   $("#globalFirstHoliday")?.remove();
   const ruleCards = document.querySelectorAll("#rules .rule-card");
   if (ruleCards[0]) ruleCards[0].querySelector("p").innerHTML = ruleCards[0].querySelector("p").innerHTML.replace("IHR 及业务团队", "HR 及业务团队");
@@ -439,17 +429,15 @@ function renderGlobalDayDetails() {
   $("#globalDetailStats").textContent = LANG === "en"
     ? `${weekdayLabel(selectedGlobalDate)} · ${countryCount} countries/regions on holiday · ${items.length} holiday records`
     : `${weekdayLabel(selectedGlobalDate)} · ${countryCount} 个国家/地区休假 · ${items.length} 条假期记录`;
-  $("#globalDayList").innerHTML = items.length ? items.map((item) => `<article class="global-detail-row"><div class="global-detail-country"><strong>${esc(recCountryName(item))}</strong><span>${esc(regionPlain(item.region))}</span></div><div><h4>${esc(item.name)}</h4><p>${esc(displayDetails(item))}</p></div><div class="global-detail-tags"><span>${esc(applicabilityText(item))}</span></div></article>`).join("") : `<div class="global-empty">${LANG === "en" ? `No public holidays on this date in ${selectedRegion === "全球" ? "Global" : regionPlain(selectedRegion)}` : `${selectedRegion === "全球" ? "全球" : selectedRegion}范围内当日无公共假期`}</div>`;
+  $("#globalDayList").innerHTML = items.length ? items.map((item) => `<article class="global-detail-row"><div class="global-detail-country"><strong>${esc(recCountryName(item))}</strong><span>${esc(regionPlain(item.region))}</span></div><div><h4>${esc(item.name)}</h4><p>${esc(displayDetails(item))}</p></div><div class="global-detail-tags"><span>${esc(item.scope || "全部员工适用")}</span></div></article>`).join("") : `<div class="global-empty">${LANG === "en" ? `No public holidays on this date in ${selectedRegion === "全球" ? "Global" : regionPlain(selectedRegion)}` : `${selectedRegion === "全球" ? "全球" : selectedRegion}范围内当日无公共假期`}</div>`;
 }
 
 function renderDetailFilters() {
   const scopeSelect = $("#detailScopeFilter");
-  const scopeKeys = [...new Set(allRecords.map((item) => applicabilityKey(item)))].filter(Boolean)
-    .sort((a, b) => applicabilityDisplay(a).localeCompare(applicabilityDisplay(b), LANG === "en" ? "en" : "zh-CN"));
+  const scopeCategories = ["全部员工适用", "部分员工适用"];
   scopeSelect.innerHTML = [
     `<option value="">${LANG === "en" ? "All applicability" : "全部适用范围"}</option>`,
-    `<option value="__all__">${applicabilityDisplay("")}</option>`,
-    ...scopeKeys.map((key) => `<option value="${esc(key)}">${esc(applicabilityDisplay(key))}</option>`),
+    ...scopeCategories.map((value) => `<option value="${esc(value)}">${esc(value)}</option>`),
   ].join("");
   scopeSelect.value = detailFilters.scope;
   const availableProfiles = profilesForRegion(selectedRegion);
@@ -464,12 +452,7 @@ function filteredDetailRecords() {
   return records.filter((record) => {
     if (detailFilters.profile && record.profileKey !== detailFilters.profile) return false;
     if (detailFilters.month && dateObj(record.date).getMonth() + 1 !== Number(detailFilters.month)) return false;
-    const scopeKey = applicabilityKey(record);
-    if (detailFilters.scope === "__all__") {
-      if (scopeKey) return false;
-    } else if (detailFilters.scope && scopeKey !== detailFilters.scope) {
-      return false;
-    }
+    if (detailFilters.scope && record.scope !== detailFilters.scope) return false;
     if (query && !`${record.name} ${record.country_zh} ${record.country_en} ${record.profileLabel} ${record.scope_detail || ""}`.toLowerCase().includes(query)) return false;
     return true;
   }).sort((a, b) => a.date.localeCompare(b.date) || ((a.country_id === "cn-mainland" ? 0 : 1) - (b.country_id === "cn-mainland" ? 0 : 1)) || recCountryName(a).localeCompare(recCountryName(b), LANG === "en" ? "en" : "zh-CN"));
@@ -480,7 +463,7 @@ function renderDetailTable() {
   const shown = records.slice(0, 200);
   $("#detailCount").textContent = LANG === "en" ? `${records.length} records` : `共 ${records.length} 条`;
   $("#detailTableBody").innerHTML = shown.map((item) => {
-    return `<tr><td>${esc(item.profileLabel)}</td><td>${esc(regionPlain(item.region))}</td><td>${esc(item.name)}</td><td>${esc(item.date)}</td><td>${esc(applicabilityText(item))}</td></tr>`;
+    return `<tr><td>${esc(item.profileLabel)}</td><td>${esc(regionPlain(item.region))}</td><td>${esc(item.name)}</td><td>${esc(item.date)}</td><td>${esc(item.scope || "")}</td><td>${esc(String(item.scope_detail || "").trim() || "-")}</td></tr>`;
   }).join("");
   $("#detailOverflow").textContent = records.length > 200 ? (LANG === "en" ? `${records.length - 200} more records not shown — narrow the filters` : `还有 ${records.length - 200} 条，请缩小筛选范围`) : "";
 }
