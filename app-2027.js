@@ -433,7 +433,7 @@ function renderGlobalCalendar() {
 }
 
 function renderGlobalDayDetails() {
-  const items = (globalDateMap().get(selectedGlobalDate) || []).slice().sort((a, b) => recCountryName(a).localeCompare(recCountryName(b), LANG === "en" ? "en" : "zh-CN"));
+  const items = (globalDateMap().get(selectedGlobalDate) || []).slice().sort((a, b) => ((a.country_id === "cn-mainland" ? 0 : 1) - (b.country_id === "cn-mainland" ? 0 : 1)) || recCountryName(a).localeCompare(recCountryName(b), LANG === "en" ? "en" : "zh-CN"));
   const countryCount = new Set(items.map((item) => item.country_id)).size;
   $("#globalDetailDate").textContent = fullDateLabel(selectedGlobalDate);
   $("#globalDetailStats").textContent = LANG === "en"
@@ -472,7 +472,7 @@ function filteredDetailRecords() {
     }
     if (query && !`${record.name} ${record.country_zh} ${record.country_en} ${record.profileLabel} ${record.scope_detail || ""}`.toLowerCase().includes(query)) return false;
     return true;
-  }).sort((a, b) => a.date.localeCompare(b.date) || recCountryName(a).localeCompare(recCountryName(b), LANG === "en" ? "en" : "zh-CN"));
+  }).sort((a, b) => a.date.localeCompare(b.date) || ((a.country_id === "cn-mainland" ? 0 : 1) - (b.country_id === "cn-mainland" ? 0 : 1)) || recCountryName(a).localeCompare(recCountryName(b), LANG === "en" ? "en" : "zh-CN"));
 }
 
 function renderDetailTable() {
