@@ -20,6 +20,8 @@ const GEO_EN = {
   "马德里": "Madrid", "穆尔西亚": "Murcia", "巴塞罗那": "Barcelona", "马德里+穆尔西亚": "Madrid + Murcia",
 };
 const REGION_EN = {
+  "中国大陆": "Chinese mainland",
+  "南亚": "South Asia",
   "东亚": "East Asia", "东北欧": "Northeast Europe", "东南亚": "Southeast Asia", "中东": "Middle East",
   "印尼": "Indonesia", "拉美": "Latin America", "独联体": "CIS", "西欧": "Western Europe", "非洲": "Africa",
 };
