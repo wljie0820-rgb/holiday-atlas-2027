@@ -434,7 +434,7 @@ function renderGlobalDayDetails() {
   $("#globalDetailStats").textContent = LANG === "en"
     ? `${weekdayLabel(selectedGlobalDate)} · ${countryCount} countries/regions on holiday · ${items.length} holiday records`
     : `${weekdayLabel(selectedGlobalDate)} · ${countryCount} 个国家/地区休假 · ${items.length} 条假期记录`;
-  $("#globalDayList").innerHTML = items.length ? items.map((item) => `<article class="global-detail-row"><div class="global-detail-country"><strong>${esc(recCountryName(item))}</strong><span>${esc(regionPlain(item.region))}</span></div><div><h4>${esc(item.name)}</h4><p>${esc(displayDetails(item))}</p></div><div class="global-detail-tags"><span>${esc(scopeLabel(item.scope))}</span></div></article>`).join("") : `<div class="global-empty">${LANG === "en" ? `No public holidays on this date in ${selectedRegion === "全球" ? "Global" : regionPlain(selectedRegion)}` : `${selectedRegion === "全球" ? "全球" : selectedRegion}范围内当日无公共假期`}</div>`;
+  $("#globalDayList").innerHTML = items.length ? items.map((item) => `<article class="global-detail-row"><div class="global-detail-country"><strong>${esc(item.geo ? `${recCountryName(item)} · ${geoName(item.geo)}` : recCountryName(item))}</strong><span>${esc(regionPlain(item.region))}</span></div><div><h4>${esc(item.name)}</h4><p>${esc(displayDetails(item))}</p></div><div class="global-detail-tags"><span>${esc(scopeLabel(item.scope))}</span></div></article>`).join("") : `<div class="global-empty">${LANG === "en" ? `No public holidays on this date in ${selectedRegion === "全球" ? "Global" : regionPlain(selectedRegion)}` : `${selectedRegion === "全球" ? "全球" : selectedRegion}范围内当日无公共假期`}</div>`;
 }
 
 function renderDetailFilters() {
