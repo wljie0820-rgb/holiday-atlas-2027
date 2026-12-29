@@ -13,6 +13,8 @@ from zoneinfo import ZoneInfo
 YEAR = 2027
 STATUS_HEADER = "SF System Maintainance Status"
 IMPORTED_STATUS = "已导入"
+READY_STATUS = "可导入"
+READY_COUNTRIES = {"India", "Bangladesh", "Costa Rica"}
 STATUS_COLUMN_INDEX = 10  # Column K, zero-based.
 NS = {"m": "http://schemas.openxmlformats.org/spreadsheetml/2006/main"}
 REL_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
@@ -30,6 +32,7 @@ COUNTRY_IDS = {
     "Cambodia": "kh",
     "Chile": "cl",
     "Colombia": "co",
+    "Costa Rica": "cr",
     "Croatia": "hr",
     "Czech": "cz",
     "Denmark": "dk",
@@ -90,7 +93,7 @@ COUNTRY_IDS = {
 LOCATIONS = {
     "ar": [-64, -34], "au": [134, -25], "at": [14, 47.6], "bd": [90.4, 23.7], "be": [4.6, 50.8], "bo": [-64, -17], "ba": [17.8, 44],
     "br": [-52, -10], "bg": [25, 42.7], "kh": [105, 12.5], "cl": [-71, -33],
-    "co": [-74, 4], "hr": [16.4, 45.1], "cz": [15.5, 49.8], "dk": [10, 56],
+    "co": [-74, 4], "cr": [-84, 10], "cr": [-84, 10], "hr": [16.4, 45.1], "cz": [15.5, 49.8], "dk": [10, 56],
     "do": [-70.2, 18.7], "ec": [-78.2, -1.4], "fi": [26, 64], "fr": [2, 46],
     "de": [10, 51], "cn-mainland": [104, 35], "cn-hk": [114.17, 22.3], "gr": [22, 39], "hu": [19, 47], "id": [118, -2],
     "cn-mainland": [104, 35], "gr": [22, 39],
@@ -184,8 +187,6 @@ def read_source_rows(source_path):
 
 def normalized_region(source):
     region = str(source.get("地区", "")).strip()
-    if region in {"中国大陆"}:
-        return "东亚"
     return region or "未分类"
 
 
@@ -247,6 +248,7 @@ def build_database(workbook_path):
     parsed = []
     excluded = {
         "not_imported": 0,
+        "not_enabled": 0,
         "non_2027_date": 0,
         "temporary": 0,
         "invalid": 0,
@@ -257,10 +259,10 @@ def build_database(workbook_path):
         padded = values + [""] * max(0, len(headers) - len(values))
         source = {headers[index]: padded[index] for index in range(len(headers)) if headers[index]}
         status = str(values[STATUS_COLUMN_INDEX]).strip() if len(values) > STATUS_COLUMN_INDEX else ""
-        if status != IMPORTED_STATUS:
+        country = str(source.get("Country", "")).strip()
+        if status != IMPORTED_STATUS and not (status == READY_STATUS and country in READY_COUNTRIES):
             excluded["not_imported"] += 1
             continue
-        country = str(source.get("Country", "")).strip()
         holiday_name = str(source.get("Holiday Name", "")).strip()
         date_value = str(source.get("Date", "")).strip()
         if not country or not holiday_name or not date_value:
@@ -276,7 +278,8 @@ def build_database(workbook_path):
             continue
         country_id = COUNTRY_IDS.get(country)
         if not country_id:
-            raise ValueError(f"Missing country mapping: {country}")
+            excluded["not_enabled"] += 1
+            continue
         legal_text = str(source.get("是否为法定假期", "")).strip()
         legal = True if legal_text == "是" else False if legal_text == "否" else None
         record = {
