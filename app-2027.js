@@ -55,6 +55,11 @@ const regionLabel = (region) => (region === "全球"
 const kindLabel = (kind) => (LANG === "en"
   ? ((kind === "替代休息日" || kind === "调休上班" || kind === "公共假期（法定性未标注）") ? (KIND_EN[kind] || kind) : "")
   : cleanText(kind));
+const scopeLabel = (value) => {
+  const scope = String(value || "").trim();
+  if (LANG !== "en") return scope || "全部员工适用";
+  return scope === "部分员工适用" ? "Partial Employees" : "All Employees";
+};
 const $ = (selector) => document.querySelector(selector);
 const esc = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
   "&": "&amp;",
@@ -429,7 +434,7 @@ function renderGlobalDayDetails() {
   $("#globalDetailStats").textContent = LANG === "en"
     ? `${weekdayLabel(selectedGlobalDate)} · ${countryCount} countries/regions on holiday · ${items.length} holiday records`
     : `${weekdayLabel(selectedGlobalDate)} · ${countryCount} 个国家/地区休假 · ${items.length} 条假期记录`;
-  $("#globalDayList").innerHTML = items.length ? items.map((item) => `<article class="global-detail-row"><div class="global-detail-country"><strong>${esc(recCountryName(item))}</strong><span>${esc(regionPlain(item.region))}</span></div><div><h4>${esc(item.name)}</h4><p>${esc(displayDetails(item))}</p></div><div class="global-detail-tags"><span>${esc(item.scope || "全部员工适用")}</span></div></article>`).join("") : `<div class="global-empty">${LANG === "en" ? `No public holidays on this date in ${selectedRegion === "全球" ? "Global" : regionPlain(selectedRegion)}` : `${selectedRegion === "全球" ? "全球" : selectedRegion}范围内当日无公共假期`}</div>`;
+  $("#globalDayList").innerHTML = items.length ? items.map((item) => `<article class="global-detail-row"><div class="global-detail-country"><strong>${esc(recCountryName(item))}</strong><span>${esc(regionPlain(item.region))}</span></div><div><h4>${esc(item.name)}</h4><p>${esc(displayDetails(item))}</p></div><div class="global-detail-tags"><span>${esc(scopeLabel(item.scope))}</span></div></article>`).join("") : `<div class="global-empty">${LANG === "en" ? `No public holidays on this date in ${selectedRegion === "全球" ? "Global" : regionPlain(selectedRegion)}` : `${selectedRegion === "全球" ? "全球" : selectedRegion}范围内当日无公共假期`}</div>`;
 }
 
 function renderDetailFilters() {
@@ -437,7 +442,7 @@ function renderDetailFilters() {
   const scopeCategories = ["全部员工适用", "部分员工适用"];
   scopeSelect.innerHTML = [
     `<option value="">${LANG === "en" ? "All applicability" : "全部适用范围"}</option>`,
-    ...scopeCategories.map((value) => `<option value="${esc(value)}">${esc(value)}</option>`),
+    ...scopeCategories.map((value) => `<option value="${esc(value)}">${esc(scopeLabel(value))}</option>`),
   ].join("");
   scopeSelect.value = detailFilters.scope;
   const availableProfiles = profilesForRegion(selectedRegion);
@@ -463,7 +468,7 @@ function renderDetailTable() {
   const shown = records.slice(0, 200);
   $("#detailCount").textContent = LANG === "en" ? `${records.length} records` : `共 ${records.length} 条`;
   $("#detailTableBody").innerHTML = shown.map((item) => {
-    return `<tr><td>${esc(item.profileLabel)}</td><td>${esc(regionPlain(item.region))}</td><td>${esc(item.name)}</td><td>${esc(item.date)}</td><td>${esc(item.scope || "")}</td><td>${esc(String(item.scope_detail || "").trim() || "-")}</td></tr>`;
+    return `<tr><td>${esc(item.profileLabel)}</td><td>${esc(regionPlain(item.region))}</td><td>${esc(item.name)}</td><td>${esc(item.date)}</td><td>${esc(scopeLabel(item.scope))}</td><td>${esc(String(item.scope_detail || "").trim() || "-")}</td></tr>`;
   }).join("");
   $("#detailOverflow").textContent = records.length > 200 ? (LANG === "en" ? `${records.length - 200} more records not shown — narrow the filters` : `还有 ${records.length - 200} 条，请缩小筛选范围`) : "";
 }
